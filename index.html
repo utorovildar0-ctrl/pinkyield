@@ -1,875 +1,2074 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="pink">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PinkYield</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <title>PinkYield — трекер накоплений</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --pink: #ff6b9d;
-      --pink-light: #ffb6c1;
-      --pink-soft: #fff0f5;
-      --pink-dark: #e91e63;
-      --text: #4a2c3a;
-      --green: #2ecc71;
-      --gold: #f1c40f;
+      --primary: #ff5c93;
+      --primary-dark: #e0447c;
+      --bg: #fff0f5;
+      --card: #ffffff;
+      --soft: #fbe9f0;
+      --text: #38252f;
+      --muted: #957c88;
+      --line: #f4dbe5;
+      --nav: #ffffff;
+      --grad: linear-gradient(135deg, #ff6b9d 0%, #ff9a76 100%);
+      --chip-bg: #ffe1ec;
+      --chip-text: #d6336c;
+      --shadow: 0 8px 24px rgba(255, 92, 147, 0.12);
+      --green: #1fa971;
+      --red: #e5484d;
+      --amber: #b7791f;
+      --on-grad: #ffffff;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    html[data-theme="mint"] {
+      --primary: #22b573;
+      --primary-dark: #178a56;
+      --bg: #eefaf3;
+      --soft: #e1f5ea;
+      --text: #1f3a2f;
+      --muted: #6b8e7e;
+      --line: #d3ecdf;
+      --grad: linear-gradient(135deg, #22b573 0%, #7ed9a6 100%);
+      --chip-bg: #d9f3e4;
+      --chip-text: #137a4c;
+      --shadow: 0 8px 24px rgba(34, 181, 115, 0.14);
+      --amber: #9a6b12;
     }
+
+    html[data-theme="sunset"] {
+      --primary: #ff7438;
+      --primary-dark: #de5720;
+      --bg: #fff4ec;
+      --soft: #fde8da;
+      --text: #41281c;
+      --muted: #a08271;
+      --line: #f5ddcd;
+      --grad: linear-gradient(135deg, #ff6b3d 0%, #ffb347 100%);
+      --chip-bg: #ffe4d4;
+      --chip-text: #c94f1a;
+      --shadow: 0 8px 24px rgba(255, 116, 56, 0.15);
+    }
+
+    html[data-theme="midnight"] {
+      --primary: #8f7dff;
+      --primary-dark: #6c58e8;
+      --bg: #12101c;
+      --card: #1e1b2e;
+      --soft: #272241;
+      --text: #f2eeff;
+      --muted: #a8a0c7;
+      --line: #302a4a;
+      --nav: #1a1728;
+      --grad: linear-gradient(135deg, #4638c9 0%, #8f7dff 100%);
+      --chip-bg: #2b2450;
+      --chip-text: #c9beff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --green: #3ddc97;
+      --red: #ff6b6b;
+      --amber: #f0b45a;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(160deg, #fff0f5 0%, #ffe4ec 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
       min-height: 100vh;
-      padding-bottom: 90px;
     }
 
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      transition: background 0.25s ease;
+    }
+
+    /* ================= HEADER ================= */
     .header {
-      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
-      color: white;
-      padding: 18px 16px 26px;
-      border-radius: 0 0 24px 24px;
-      text-align: center;
-      box-shadow: 0 4px 20px rgba(255, 107, 157, 0.35);
+      background: var(--grad);
+      color: var(--on-grad);
+      padding: 22px 20px 24px;
+      border-radius: 0 0 26px 26px;
       position: relative;
     }
 
-    .header h1 {
-      font-size: 22px;
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .plan-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--on-grad);
+      font-size: 12px;
       font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 30px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+      opacity: 0.95;
+    }
+
+    .header h1 {
+      margin: 12px 0 2px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
     }
 
     .header p {
+      margin: 0;
       font-size: 13px;
       opacity: 0.9;
-      margin-top: 3px;
     }
 
-    .plan-badge {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      background: rgba(255,255,255,0.25);
-      backdrop-filter: blur(4px);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
+    /* ================= LAYOUT ================= */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
     }
 
-    .container {
-      padding: 18px 16px;
-      max-width: 440px;
-      margin: 0 auto;
-    }
+    .container { padding: 16px 16px 8px; }
 
-    /* Balance card */
-    .balance-card {
-      background: white;
-      border-radius: 20px;
-      padding: 22px 18px;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(255, 107, 157, 0.15);
-      margin-bottom: 14px;
-      border: 1px solid rgba(255, 182, 193, 0.45);
-    }
-
-    .balance-label {
-      font-size: 13px;
-      color: #b07a8c;
-      margin-bottom: 4px;
-    }
-
-    .balance-amount {
-      font-size: 34px;
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
       font-weight: 700;
-      color: var(--pink-dark);
-      letter-spacing: -0.5px;
+      margin: 20px 2px 10px;
     }
 
-    .balance-percent {
-      display: inline-block;
-      margin-top: 10px;
-      background: var(--pink-soft);
-      color: var(--pink);
-      padding: 5px 14px;
-      border-radius: 20px;
+    .section-title .link {
       font-size: 13px;
+      color: var(--primary);
       font-weight: 600;
+      cursor: pointer;
     }
 
-    /* Today + Total earned */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 26px 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .empty .big { font-size: 40px; display: block; margin-bottom: 8px; }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 14px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--grad); color: var(--on-grad); width: 100%; }
+    .btn-white { background: #ffffff; color: var(--primary-dark); flex: 1; }
+    html[data-theme="midnight"] .btn-white { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .btn-outline { background: transparent; color: var(--on-grad); border: 1.5px solid rgba(255, 255, 255, 0.65); flex: 1; }
+    .btn-soft { background: var(--soft); color: var(--primary-dark); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 8px 10px; font-size: 13px; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 11px; }
+    .btn-full { width: 100%; }
+
+    /* ================= HERO ================= */
+    .hero {
+      background: var(--grad);
+      color: var(--on-grad);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .hero-label { font-size: 13px; opacity: 0.9; }
+
+    .hero-amount {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin: 4px 0 6px;
+      word-break: break-word;
+    }
+
+    .hero-sub { font-size: 12.5px; opacity: 0.92; margin-bottom: 16px; }
+
+    .hero-actions { display: flex; gap: 10px; }
+
+    /* ================= STATS ================= */
     .stats-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
 
     .stat-card {
-      background: linear-gradient(135deg, #ffe4ec, #ffd6e0);
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: center;
-      border: 1px solid rgba(255, 182, 193, 0.5);
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: #9c5a6e;
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--pink-dark);
-    }
-
-    .stat-value.green {
-      color: #27ae60;
-    }
-
-    /* Buttons */
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 15px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s;
-    }
-
-    .btn:active {
-      transform: scale(0.96);
-    }
-
-    .btn-deposit {
-      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
-      color: white;
-      box-shadow: 0 4px 14px rgba(255, 107, 157, 0.4);
-    }
-
-    .btn-withdraw {
-      background: white;
-      color: var(--pink-dark);
-      border: 2px solid var(--pink-light);
-    }
-
-    /* Subscription cards */
-    .section-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #9c5a6e;
-      margin: 8px 0 10px 4px;
-    }
-
-    .plans {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .plan {
-      background: white;
+      background: var(--card);
       border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+    .stat-value { font-size: 15px; font-weight: 800; word-break: break-word; }
+    .stat-value.green { color: var(--green); }
+
+    /* ================= GOALS ================= */
+    .goal-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .goal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .goal-title { font-size: 15.5px; font-weight: 700; word-break: break-word; }
+    .goal-pct { font-size: 13px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+
+    .progress {
+      height: 9px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--grad);
+      border-radius: 10px;
+      transition: width 0.35s ease;
+    }
+
+    .goal-bottom {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .goal-bottom .done { color: var(--green); font-weight: 700; }
+
+    .goal-actions { display: flex; gap: 8px; }
+    .goal-actions .btn { flex: 1; }
+
+    .goal-done-badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* ================= HISTORY ================= */
+    .hist-total {
+      background: var(--card);
+      border-radius: 18px;
       padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 2px solid transparent;
-      box-shadow: 0 4px 12px rgba(255, 107, 157, 0.08);
-      transition: border-color 0.2s;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
     }
 
-    .plan.active {
-      border-color: var(--pink);
-      background: #fff5f8;
+    .hist-total .label { font-size: 13px; color: var(--muted); }
+    .hist-total .value { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
     }
 
-    .plan.pro.active {
-      border-color: #9b59b6;
-      background: #f9f0ff;
-    }
-
-    .plan.max.active {
-      border-color: var(--gold);
-      background: #fffbeb;
-    }
-
-    .plan-info h4 {
-      font-size: 15px;
-      margin-bottom: 2px;
-    }
-
-    .plan-info p {
-      font-size: 12px;
-      color: #888;
-    }
-
-    .plan-rate {
+    .hist-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 18px;
-      font-weight: 700;
-      color: var(--pink-dark);
+      flex: 0 0 auto;
     }
 
-    .plan.pro .plan-rate { color: #9b59b6; }
-    .plan.max .plan-rate { color: #d4a017; }
+    .hist-main { flex: 1; min-width: 0; }
+    .hist-title { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-amount { font-size: 14.5px; font-weight: 800; color: var(--green); white-space: nowrap; }
 
-    .btn-sub {
-      background: var(--pink-soft);
-      color: var(--pink-dark);
+    .hist-del {
       border: none;
-      padding: 8px 14px;
-      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      opacity: 0.7;
+    }
+
+    /* ================= PROFILE ================= */
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--grad);
+      color: var(--on-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-handle { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .user-plan-line { font-size: 12.5px; margin-top: 4px; color: var(--primary-dark); font-weight: 600; }
+
+    .notice {
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      background: var(--soft);
+      color: var(--text);
+    }
+
+    .notice.warn { background: rgba(245, 180, 60, 0.16); color: var(--amber); }
+    .notice.error { background: rgba(229, 72, 77, 0.12); color: var(--red); }
+    .notice.info { background: var(--soft); color: var(--primary-dark); }
+
+    .plan-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      border: 2px solid transparent;
+    }
+
+    .plan-card.active { border-color: var(--primary); }
+
+    .plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .plan-name { font-size: 17px; font-weight: 800; }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      white-space: nowrap;
+    }
+
+    .feat { list-style: none; margin: 0 0 12px; padding: 0; }
+
+    .feat li {
+      font-size: 13px;
+      padding: 3px 0 3px 20px;
+      position: relative;
+      line-height: 1.4;
+    }
+
+    .feat li::before {
+      content: "✓";
+      position: absolute;
+      left: 2px;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .btn-plan { width: 100%; background: var(--grad); color: var(--on-grad); }
+
+    .plan-price { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 7px; }
+
+    .pay-status {
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      background: var(--soft);
+      color: var(--primary-dark);
+    }
+
+    .pay-status.ok { background: rgba(31, 169, 113, 0.13); color: var(--green); }
+    .pay-status.error { background: rgba(229, 72, 77, 0.12); color: var(--red); }
+    .pay-status.warn { background: rgba(245, 180, 60, 0.16); color: var(--amber); }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .theme-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
       font-size: 13px;
       font-weight: 600;
+      text-align: left;
+    }
+
+    .theme-btn.active { border-color: var(--primary); }
+    .theme-btn.locked { opacity: 0.65; }
+
+    .swatch { width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4); }
+    .swatch-pink { background: linear-gradient(135deg, #ff6b9d, #ff9a76); }
+    .swatch-mint { background: linear-gradient(135deg, #22b573, #7ed9a6); }
+    .swatch-sunset { background: linear-gradient(135deg, #ff6b3d, #ffb347); }
+    .swatch-midnight { background: linear-gradient(135deg, #4638c9, #8f7dff); }
+
+    .theme-name { flex: 1; }
+    .lock { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+    .tick { color: var(--primary); font-weight: 800; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 30px;
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+    }
+
+    .badge.earned { border-color: var(--primary); color: var(--primary-dark); }
+    .badge.locked { opacity: 0.5; filter: grayscale(0.7); }
+
+    .locked-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .locked-card .locked-icon { font-size: 30px; margin-bottom: 6px; }
+    .locked-card b { color: var(--text); font-size: 14.5px; }
+    .locked-card .btn { margin-top: 10px; }
+
+    .ext-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ext-stat {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .ext-stat .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .ext-stat .value { font-size: 16px; font-weight: 800; word-break: break-word; }
+    .ext-stat .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 120px;
+      padding: 8px 4px 0;
+      margin-bottom: 6px;
+    }
+
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 34px;
+      background: var(--grad);
+      border-radius: 8px 8px 4px 4px;
+      min-height: 3px;
+      transition: height 0.3s ease;
+    }
+
+    .chart-label { font-size: 10px; color: var(--muted); }
+    .chart-sum { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+
+    .forecast-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .forecast-item:last-child { border-bottom: none; }
+    .forecast-item .fc-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .forecast-item .fc-eta { color: var(--primary-dark); font-weight: 700; white-space: nowrap; }
+
+    .export-row { display: flex; gap: 10px; margin-top: 4px; }
+    .export-row .btn { flex: 1; }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .order-title { font-size: 13.5px; font-weight: 700; }
+    .order-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .order-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+
+    .status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: var(--soft);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status.paid { background: rgba(31, 169, 113, 0.14); color: var(--green); }
+    .status.pending, .status.pre_checkout { background: rgba(245, 180, 60, 0.18); color: var(--amber); }
+    .status.refunded { background: rgba(229, 72, 77, 0.12); color: var(--red); }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
       cursor: pointer;
+      padding: 2px 0;
+      font-family: inherit;
+      text-decoration: underline;
     }
 
-    .btn-sub.active {
-      background: var(--pink);
-      color: white;
+    .ref-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--soft);
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
     }
 
-    /* Bottom nav */
+    .fineprint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      padding: 8px 10px 4px;
+    }
+
+    /* ================= BOTTOM NAV ================= */
     .bottom-nav {
       position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
       bottom: 0;
-      left: 0;
-      right: 0;
-      background: white;
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 22px;
-      border-top: 1px solid #ffe4ec;
-      box-shadow: 0 -4px 20px rgba(255, 107, 157, 0.1);
-      z-index: 100;
+      width: 100%;
+      max-width: 520px;
+      background: var(--nav);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
     }
 
     .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      color: #b07a8c;
-      cursor: pointer;
-      padding: 4px 12px;
+      gap: 2px;
+      padding: 6px 2px;
       border-radius: 12px;
-    }
-
-    .nav-item.active {
-      color: var(--pink-dark);
+      font-size: 10.5px;
       font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease, background 0.15s ease;
     }
 
-    .nav-item span {
-      font-size: 22px;
-    }
+    .nav-item span.icon { font-size: 19px; line-height: 1.1; }
+    .nav-item.active { color: var(--primary); background: var(--soft); }
 
-    /* Screens */
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    /* Info cards */
-    .info-card {
-      background: white;
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(255, 107, 157, 0.1);
-    }
-
-    .info-card h3 {
-      font-size: 15px;
-      margin-bottom: 6px;
-      color: var(--pink-dark);
-    }
-
-    .info-card p {
-      font-size: 13px;
-      color: #7a5a66;
-      line-height: 1.45;
-    }
-
-    /* History */
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid #ffeef3;
-    }
-
-    .history-item:last-child {
-      border-bottom: none;
-    }
-
-    .history-type {
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .history-date {
-      font-size: 11px;
-      color: #aaa;
-    }
-
-    .history-amount {
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .history-amount.plus { color: #27ae60; }
-    .history-amount.minus { color: #e74c3c; }
-
-    /* Modal */
-    .modal-overlay {
+    /* ================= MODALS ================= */
+    .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: none;
-      align-items: flex-end;
-      z-index: 200;
-    }
-
-    .modal-overlay.show {
+      background: rgba(25, 8, 20, 0.5);
       display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
     }
 
-    .modal {
-      background: white;
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    .sheet {
       width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      color: var(--text);
       border-radius: 24px 24px 0 0;
-      padding: 24px 20px 40px;
-      animation: slideUp 0.28s ease;
+      padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(24px);
+      transition: transform 0.22s ease;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    .overlay.show .sheet { transform: none; }
 
-    .modal h3 {
-      text-align: center;
-      margin-bottom: 6px;
-      color: var(--pink-dark);
-      font-size: 18px;
-    }
+    .sheet h3 { margin: 0 0 4px; font-size: 19px; font-weight: 800; text-align: center; }
+    .sheet .sheet-hint { text-align: center; font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
 
-    .modal-hint {
-      text-align: center;
-      font-size: 12px;
-      color: #999;
-      margin-bottom: 16px;
-    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 
-    .modal input {
+    .field input, .field select {
       width: 100%;
-      padding: 15px 16px;
-      border: 2px solid var(--pink-light);
+      border: 2px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
       border-radius: 14px;
-      font-size: 20px;
-      margin-bottom: 16px;
+      padding: 13px 14px;
+      font-size: 16px;
+      font-family: inherit;
       outline: none;
-      text-align: center;
+      transition: border-color 0.15s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+
+    .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .btn-cancel { background: var(--soft); color: var(--muted); }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--text);
+      color: var(--card);
+      font-size: 13px;
       font-weight: 600;
-    }
-
-    .modal input:focus {
-      border-color: var(--pink);
-    }
-
-    .modal-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-cancel {
-      background: #f0f0f0;
-      color: #666;
-    }
-
-    .min-note {
+      padding: 11px 16px;
+      border-radius: 14px;
+      max-width: min(90vw, 460px);
       text-align: center;
-      font-size: 12px;
-      color: #b07a8c;
-      margin-top: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
 
-    .withdraw-methods {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .withdraw-methods .btn-sub {
-      padding: 12px;
-      font-size: 14px;
-      border-radius: 12px;
-      background: #f6f6f6;
-      color: #555;
-    }
-
-    .withdraw-methods .btn-sub.active {
-      background: var(--pink);
-      color: white;
-    }
-
-    .demo-badge {
-      display: inline-block;
-      background: #fff4d6;
-      color: #b58b00;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 20px;
-      margin-top: 8px;
-    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.ok { background: var(--green); color: #ffffff; }
+    .toast.error { background: var(--red); color: #ffffff; }
+    .toast.warn { background: var(--amber); color: #ffffff; }
   </style>
 </head>
 <body>
-
-  <!-- ==================== HOME ==================== -->
-  <div id="home" class="screen active">
-    <div class="header">
-      <div class="plan-badge" id="plan-badge">Free</div>
-      <h1>PinkYield</h1>
-      <p>Твой розовый вклад</p>
-    </div>
-
-    <div class="container">
-      <div class="balance-card">
-        <div class="balance-label">Ваш баланс</div>
-        <div class="balance-amount" id="balance">0.00 ₽</div>
-        <div class="balance-percent" id="rate-label">Доходность 10% годовых</div>
-        <span class="demo-badge">DEMO · виртуальные рубли, реальных платежей нет</span>
+  <div class="app">
+    <!-- ================= HEADER ================= -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">💗 PinkYield</div>
+        <div class="plan-chip" id="plan-chip" onclick="showScreen('profile')">Free</div>
       </div>
+      <h1 id="header-title">PinkYield</h1>
+      <p id="header-sub">Твой трекер накоплений</p>
+    </header>
 
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-label">Сегодня</div>
-          <div class="stat-value green" id="today">+0.00 ₽</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Всего заработано</div>
-          <div class="stat-value" id="total-earned">0.00 ₽</div>
-        </div>
+    <!-- ================= HOME ================= -->
+    <section id="screen-home" class="screen active">
+      <div class="container" id="home-root"></div>
+    </section>
+
+    <!-- ================= GOALS ================= -->
+    <section id="screen-goals" class="screen">
+      <div class="container" id="goals-root"></div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section id="screen-history" class="screen">
+      <div class="container" id="history-root"></div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section id="screen-profile" class="screen">
+      <div class="container" id="profile-root"></div>
+    </section>
+
+    <!-- ================= BOTTOM NAV ================= -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-screen="home" onclick="showScreen('home')">
+        <span class="icon">🏠</span>
+        Главная
       </div>
-
-      <div class="actions">
-        <button class="btn btn-deposit" onclick="openModal('deposit')">Внести</button>
-        <button class="btn btn-withdraw" onclick="openModal('withdraw')">Вывести</button>
+      <div class="nav-item" data-screen="goals" onclick="showScreen('goals')">
+        <span class="icon">🎯</span>
+        Цели
       </div>
+      <div class="nav-item" data-screen="history" onclick="showScreen('history')">
+        <span class="icon">📜</span>
+        История
+      </div>
+      <div class="nav-item" data-screen="profile" onclick="showScreen('profile')">
+        <span class="icon">👤</span>
+        Профиль
+      </div>
+    </nav>
+  </div>
 
-      <div class="section-title">Подписка (увеличивает % )</div>
-      <div class="plans">
-        <!-- Free -->
-        <div class="plan" id="plan-free">
-          <div class="plan-info">
-            <h4>Free</h4>
-            <p>Базовый тариф</p>
-          </div>
-          <div style="text-align:right">
-            <div class="plan-rate">10%</div>
-            <button class="btn-sub" onclick="setPlan('free')">Выбрать</button>
-          </div>
-        </div>
-
-        <!-- Pro -->
-        <div class="plan pro" id="plan-pro">
-          <div class="plan-info">
-            <h4>Pro ⭐</h4>
-            <p>Повышенный доход</p>
-          </div>
-          <div style="text-align:right">
-            <div class="plan-rate">18%</div>
-            <button class="btn-sub" onclick="setPlan('pro')">Выбрать</button>
-          </div>
-        </div>
-
-        <!-- Max -->
-        <div class="plan max" id="plan-max">
-          <div class="plan-info">
-            <h4>Max 👑</h4>
-            <p>Максимальная ставка</p>
-          </div>
-          <div style="text-align:right">
-            <div class="plan-rate">30%</div>
-            <button class="btn-sub" onclick="setPlan('max')">Выбрать</button>
-          </div>
-        </div>
+  <!-- ================= DEPOSIT MODAL ================= -->
+  <div class="overlay" id="modal-deposit">
+    <div class="sheet">
+      <h3>Отложить деньги</h3>
+      <div class="sheet-hint">Запиши сумму, которую отложил(а). Это твой личный учёт.</div>
+      <div class="field">
+        <label for="dep-amount">Сумма, ₽</label>
+        <input type="number" id="dep-amount" placeholder="0" min="0" step="0.01" inputmode="decimal" />
+      </div>
+      <div class="field">
+        <label for="dep-goal">Куда отложить</label>
+        <select id="dep-goal"></select>
+      </div>
+      <div class="field">
+        <label for="dep-note">Заметка (необязательно)</label>
+        <input type="text" id="dep-note" maxlength="80" placeholder="Например: с зарплаты" />
+      </div>
+      <div class="sheet-btns">
+        <button class="btn btn-cancel" onclick="closeModal('modal-deposit')">Отмена</button>
+        <button class="btn btn-primary" onclick="submitDeposit()">Отложить</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== HISTORY ==================== -->
-  <div id="history" class="screen">
-    <div class="header">
-      <h1>История</h1>
-      <p>Все операции</p>
-    </div>
-    <div class="container">
-      <div class="info-card" id="history-list">
-        <p style="text-align:center;color:#aaa;padding:20px 0">Пока нет операций</p>
+  <!-- ================= GOAL MODAL ================= -->
+  <div class="overlay" id="modal-goal">
+    <div class="sheet">
+      <h3>Новая цель</h3>
+      <div class="sheet-hint" id="goal-modal-hint">На что копим?</div>
+      <div class="field">
+        <label for="goal-name">Название цели</label>
+        <input type="text" id="goal-name" maxlength="40" placeholder="Например: Отпуск на море" />
+      </div>
+      <div class="field">
+        <label for="goal-target">Сумма цели, ₽</label>
+        <input type="number" id="goal-target" placeholder="50000" min="0" step="0.01" inputmode="decimal" />
+      </div>
+      <div class="sheet-btns">
+        <button class="btn btn-cancel" onclick="closeModal('modal-goal')">Отмена</button>
+        <button class="btn btn-primary" onclick="submitGoal()">Создать цель</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== PROFILE ==================== -->
-  <div id="profile" class="screen">
-    <div class="header">
-      <h1>Профиль</h1>
-      <p>Ваш аккаунт</p>
-    </div>
-    <div class="container">
-      <div class="info-card">
-        <h3 id="user-name">Пользователь</h3>
-        <p id="user-id">ID: —</p>
-      </div>
-      <div class="info-card">
-        <h3>Текущий тариф</h3>
-        <p id="profile-plan">Free · 10% годовых</p>
-      </div>
-      <div class="info-card">
-        <h3>Минимальное пополнение</h3>
-        <p>100 ₽</p>
-      </div>
-      <div class="info-card">
-        <h3>Минимальный вывод</h3>
-        <p>500 ₽ · способы: СБП или Карта</p>
-      </div>
-      <div class="info-card">
-        <h3>Режим</h3>
-        <p>DEMO. Всё виртуальное: пополнения, проценты и выводы не связаны с реальными деньгами. Реквизиты карт и телефоны не запрашиваются.</p>
-      </div>
-      <div class="info-card">
-        <h3>Как считается доход</h3>
-        <p>Проценты начисляются каждую секунду пропорционально годовой ставке. Баланс и история сохраняются автоматически.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bottom Nav -->
-  <div class="bottom-nav">
-    <div class="nav-item active" data-screen="home" onclick="showScreen('home', this)">
-      <span>🏠</span>
-      Главная
-    </div>
-    <div class="nav-item" data-screen="history" onclick="showScreen('history', this)">
-      <span>📜</span>
-      История
-    </div>
-    <div class="nav-item" data-screen="profile" onclick="showScreen('profile', this)">
-      <span>👤</span>
-      Профиль
-    </div>
-  </div>
-
-  <!-- Modal -->
-  <div class="modal-overlay" id="modal">
-    <div class="modal">
-      <h3 id="modal-title">Внести средства</h3>
-      <div class="modal-hint" id="modal-hint">Минимум 100 ₽</div>
-      <input type="number" id="amount" placeholder="0" min="1" inputmode="decimal" />
-      <div class="withdraw-methods" id="withdraw-methods">
-        <button class="btn-sub active" id="method-sbp" onclick="setMethod('sbp')">СБП</button>
-        <button class="btn-sub" id="method-card" onclick="setMethod('card')">Карта</button>
-      </div>
-      <div class="modal-btns">
-        <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
-        <button class="btn btn-deposit" id="modal-confirm" onclick="confirmAction()">Подтвердить</button>
-      </div>
-      <div class="min-note" id="min-note">Минимальная сумма пополнения — 100 ₽</div>
-      <div class="min-note" id="demo-note" style="display:none">
-        Демо-режим: реальные платежи не выполняются, реквизиты карт и телефоны не запрашиваются.
-        <span class="demo-badge">DEMO</span>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
     // ==================== CONFIG ====================
-    const RATES = {
-      free: 0.10,   // 10%
-      pro:  0.18,   // 18%
-      max:  0.30    // 30%
-    };
-    const MIN_DEPOSIT = 100;
-    const MIN_WITHDRAW = 500;
-    const STORAGE_KEY = 'pinkyield_v2';
+    // URL бэкенда PinkYield Pro. Оставь пустым, если index.html раздаётся тем же сервером, что и API.
+    // Для GitHub Pages укажи адрес задеплоенного бэкенда, например: 'https://pinkyield-api.example.com'
+    const API_BASE = '';
 
-    // ==================== STATE ====================
-    let state = {
-      balance: 0,
-      totalEarned: 0,
-      plan: 'free',
-      lastAccrual: Date.now(),
-      history: []
+    const STORAGE_KEY = 'pinkyield_tracker_v1';
+    const FREE_GOAL_LIMIT = 3;
+
+    const THEMES = {
+      pink: { name: 'Розовая', minPlan: 'free', header: '#ff6b9d', bg: '#fff0f5' },
+      mint: { name: 'Мята', minPlan: 'pro', header: '#22b573', bg: '#eefaf3' },
+      sunset: { name: 'Закат', minPlan: 'pro', header: '#ff7438', bg: '#fff4ec' },
+      midnight: { name: 'Полночь', minPlan: 'max', header: '#4638c9', bg: '#12101c' }
     };
 
-    let currentAction = 'deposit';
-    let withdrawMethod = 'sbp';
+    const PLAN_LABELS = { free: 'Free', pro: 'Pro', max: 'Max' };
+    const PLAN_RANK = { free: 0, pro: 1, max: 2 };
+
+    const PLAN_FEATURES = {
+      pro: ['Безлимитное количество целей', 'Темы оформления «Мята» и «Закат»', 'Бейдж Pro в профиле'],
+      max: ['Всё из тарифа Pro', 'Тема оформления «Полночь»', 'Расширенная статистика и прогноз целей', 'Экспорт накоплений в JSON и CSV']
+    };
+
+    const DEFAULT_PLANS = {
+      currency: 'XTR',
+      subscriptionDays: 30,
+      plans: [
+        { plan: 'pro', label: 'Pro', priceStars: 50 },
+        { plan: 'max', label: 'Max', priceStars: 120 }
+      ]
+    };
+
+    const ORDER_STATUS = {
+      pending: 'ожидает оплаты',
+      pre_checkout: 'подтверждается',
+      paid: 'оплачено',
+      refunded: 'возврат',
+      expired: 'истёк'
+    };
+
+    const SCREEN_META = {
+      home: { title: 'PinkYield', sub: 'Твой трекер накоплений' },
+      goals: { title: 'Мои цели', sub: 'Копи на конкретные мечты' },
+      history: { title: 'История', sub: 'Все твои взносы' },
+      profile: { title: 'Профиль', sub: 'Подписка, темы и статистика' }
+    };
 
     // ==================== TELEGRAM ====================
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      tg.setHeaderColor('#ff6b9d');
-      tg.setBackgroundColor('#fff0f5');
+    const TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const IN_TELEGRAM = Boolean(TG && TG.initData);
+
+    if (TG) {
+      try {
+        TG.ready();
+        TG.expand();
+      } catch (e) { /* старые версии клиента */ }
+    }
+
+    // ==================== STATE ====================
+    let tracker = loadTracker();
+    let currentScreen = 'home';
+
+    const session = {
+      initData: IN_TELEGRAM ? TG.initData : '',
+      user: null,
+      orders: [],
+      plans: DEFAULT_PLANS,
+      plan: 'free',
+      subscribedUntil: null,
+      serverOk: null,
+      error: null,
+      buying: false,
+      payStatus: null
+    };
+
+    // ==================== HELPERS ====================
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function uid() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+
+    function round2(value) {
+      return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+    }
+
+    function parseAmount(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const normalized = String(raw).trim().replace(/\s/g, '').replace(',', '.');
+      if (!normalized) return NaN;
+      return Number(normalized);
+    }
+
+    function fmtMoney(value) {
+      try {
+        return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + ' ₽';
+      } catch (e) {
+        return Number(value).toFixed(2) + ' ₽';
+      }
+    }
+
+    function fmtShort(value) {
+      const n = Number(value) || 0;
+      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' млн';
+      if (Math.abs(n) >= 10000) return Math.round(n / 1000) + ' тыс.';
+      return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n);
+    }
+
+    function formatDate(ms) {
+      try {
+        return new Date(ms).toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return new Date(ms).toISOString();
+      }
+    }
+
+    function formatDateTime(ms) {
+      try {
+        return new Date(ms).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return new Date(ms).toLocaleString();
+      }
+    }
+
+    function planRank(plan) {
+      return PLAN_RANK[plan] || 0;
+    }
+
+    function isPro() {
+      return planRank(session.plan) >= 1;
+    }
+
+    function isMax() {
+      return session.plan === 'max';
+    }
+
+    function allowedTheme(theme) {
+      const meta = THEMES[theme];
+      return Boolean(meta) && planRank(session.plan) >= planRank(meta.minPlan);
+    }
+
+    function currentTheme() {
+      return allowedTheme(tracker.theme) ? tracker.theme : 'pink';
+    }
+
+    function planLabel(plan) {
+      return PLAN_LABELS[plan] || 'Free';
+    }
+
+    function planCfg(plan) {
+      return session.plans.plans.find((p) => p.plan === plan) || DEFAULT_PLANS.plans.find((p) => p.plan === plan);
     }
 
     // ==================== STORAGE ====================
-    function loadState() {
+    function loadTracker() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-        }
-      } catch (e) {}
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    // ==================== INTEREST ====================
-    function accrueInterest() {
-      const now = Date.now();
-      const seconds = (now - state.lastAccrual) / 1000;
-      if (seconds < 1 || state.balance <= 0) {
-        state.lastAccrual = now;
-        return;
-      }
-
-      const rate = RATES[state.plan] || RATES.free;
-      const earned = state.balance * rate * (seconds / (365 * 24 * 3600));
-
-      if (earned > 0.0001) {
-        state.balance += earned;
-        state.totalEarned += earned;
-        state.lastAccrual = now;
-        saveState();
-      } else {
-        state.lastAccrual = now;
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return { goals: [], contributions: [], theme: 'pink' };
+        const goals = Array.isArray(raw.goals)
+          ? raw.goals
+              .filter((g) => g && typeof g.id === 'string' && typeof g.title === 'string' && Number(g.target) > 0)
+              .map((g) => ({
+                id: g.id,
+                title: String(g.title).slice(0, 40),
+                target: round2(Number(g.target)),
+                createdAt: Number(g.createdAt) || Date.now()
+              }))
+          : [];
+        const goalIds = new Set(goals.map((g) => g.id));
+        const contributions = Array.isArray(raw.contributions)
+          ? raw.contributions
+              .filter((c) => c && typeof c.id === 'string' && Number(c.amount) > 0)
+              .map((c) => ({
+                id: c.id,
+                goalId: typeof c.goalId === 'string' && goalIds.has(c.goalId) ? c.goalId : null,
+                amount: round2(Number(c.amount)),
+                note: typeof c.note === 'string' ? c.note.slice(0, 80) : '',
+                createdAt: Number(c.createdAt) || Date.now()
+              }))
+          : [];
+        return { goals, contributions, theme: THEMES[raw.theme] ? raw.theme : 'pink' };
+      } catch (e) {
+        return { goals: [], contributions: [], theme: 'pink' };
       }
     }
 
-    // ==================== UI UPDATE ====================
-    function formatMoney(n) {
-      return n.toLocaleString('ru-RU', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }) + ' ₽';
+    function saveTracker() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tracker));
+      } catch (e) {
+        showToast('Не удалось сохранить данные на устройстве', 'error');
+      }
     }
 
-    function updateUI() {
-      accrueInterest();
-
-      document.getElementById('balance').textContent = formatMoney(state.balance);
-
-      const rate = RATES[state.plan];
-      const daily = state.balance * rate / 365;
-      document.getElementById('today').textContent = '+' + daily.toFixed(2) + ' ₽';
-      document.getElementById('total-earned').textContent = formatMoney(state.totalEarned);
-
-      const ratePct = (rate * 100).toFixed(0);
-      document.getElementById('rate-label').textContent = `Доходность ${ratePct}% годовых`;
-
-      // Plan badge
-      const badge = document.getElementById('plan-badge');
-      badge.textContent = state.plan === 'free' ? 'Free' : state.plan === 'pro' ? 'Pro ⭐' : 'Max 👑';
-
-      // Profile
-      document.getElementById('profile-plan').textContent =
-        (state.plan === 'free' ? 'Free' : state.plan === 'pro' ? 'Pro' : 'Max') +
-        ` · ${ratePct}% годовых`;
-
-      // Highlight active plan
-      ['free', 'pro', 'max'].forEach(p => {
-        const el = document.getElementById('plan-' + p);
-        el.classList.toggle('active', state.plan === p);
-        const btn = el.querySelector('.btn-sub');
-        if (state.plan === p) {
-          btn.textContent = 'Активен';
-          btn.classList.add('active');
-        } else {
-          btn.textContent = 'Выбрать';
-          btn.classList.remove('active');
-        }
-      });
-
-      renderHistory();
+    // ==================== COMPUTATIONS ====================
+    function totalSaved() {
+      return round2(tracker.contributions.reduce((sum, c) => sum + c.amount, 0));
     }
 
-    function renderHistory() {
-      const list = document.getElementById('history-list');
-      if (!state.history.length) {
-        list.innerHTML = '<p style="text-align:center;color:#aaa;padding:20px 0">Пока нет операций</p>';
-        return;
+    function savedFor(goalId) {
+      return round2(tracker.contributions.filter((c) => c.goalId === goalId).reduce((sum, c) => sum + c.amount, 0));
+    }
+
+    function goalById(id) {
+      return tracker.goals.find((g) => g.id === id) || null;
+    }
+
+    function sameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function sumToday() {
+      const now = new Date();
+      return round2(
+        tracker.contributions
+          .filter((c) => sameDay(new Date(c.createdAt), now))
+          .reduce((sum, c) => sum + c.amount, 0)
+      );
+    }
+
+    function sumThisMonth() {
+      const now = new Date();
+      return round2(
+        tracker.contributions
+          .filter((c) => {
+            const d = new Date(c.createdAt);
+            return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+          })
+          .reduce((sum, c) => sum + c.amount, 0)
+      );
+    }
+
+    function computeStats() {
+      const sorted = tracker.contributions.slice().sort((a, b) => a.createdAt - b.createdAt);
+      const total = totalSaved();
+      const monthKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      const byMonth = new Map();
+      for (const c of sorted) {
+        const key = monthKey(new Date(c.createdAt));
+        byMonth.set(key, round2((byMonth.get(key) || 0) + c.amount));
       }
 
-      list.innerHTML = state.history.slice(0, 50).map(item => `
-        <div class="history-item">
-          <div>
-            <div class="history-type">${item.type}</div>
-            <div class="history-date">${item.date}</div>
-          </div>
-          <div class="history-amount ${item.amount > 0 ? 'plus' : 'minus'}">
-            ${item.amount > 0 ? '+' : ''}${formatMoney(item.amount)}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ==================== ACTIONS ====================
-    function setPlan(plan) {
-      if (state.plan === plan) return;
-      state.plan = plan;
-      saveState();
-      updateUI();
-
-      if (tg) {
-        tg.HapticFeedback?.impactOccurred('medium');
-        tg.showPopup({
-          title: 'Тариф изменён',
-          message: plan === 'free' ? 'Вы на тарифе Free (10%)' :
-                   plan === 'pro'  ? 'Вы на тарифе Pro (18%)' :
-                                    'Вы на тарифе Max (30%)',
-          buttons: [{ type: 'ok' }]
+      const now = new Date();
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({
+          key: monthKey(d),
+          label: d.toLocaleDateString('ru-RU', { month: 'short' }),
+          sum: byMonth.get(monthKey(d)) || 0
         });
       }
+
+      let monthsTracked = 0;
+      if (sorted.length > 0) {
+        const first = new Date(sorted[0].createdAt);
+        monthsTracked = (now.getFullYear() - first.getFullYear()) * 12 + (now.getMonth() - first.getMonth()) + 1;
+      }
+      const avgMonthly = monthsTracked > 0 ? round2(total / monthsTracked) : 0;
+      const avgContribution = sorted.length > 0 ? round2(total / sorted.length) : 0;
+
+      let best = null;
+      for (const [key, sum] of byMonth.entries()) {
+        if (!best || sum > best.sum) best = { key, sum };
+      }
+      let bestLabel = '—';
+      if (best) {
+        const parts = best.key.split('-').map(Number);
+        bestLabel = new Date(parts[0], parts[1] - 1, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+      }
+
+      return { total, avgMonthly, avgContribution, monthsTracked, bestLabel, bestSum: best ? best.sum : 0, months };
     }
 
-    function openModal(type) {
-      currentAction = type;
-      const isDeposit = type === 'deposit';
-      document.getElementById('modal-title').textContent = isDeposit ? 'Внести средства' : 'Вывести средства';
-      document.getElementById('modal-hint').textContent = isDeposit
-        ? `Минимум ${MIN_DEPOSIT} ₽`
-        : `Минимум ${MIN_WITHDRAW} ₽ · Доступно: ${formatMoney(state.balance)}`;
-      document.getElementById('min-note').textContent = isDeposit
-        ? `Минимальная сумма пополнения — ${MIN_DEPOSIT} ₽`
-        : `Минимальная сумма вывода — ${MIN_WITHDRAW} ₽`;
-      document.getElementById('min-note').style.display = 'block';
-      document.getElementById('demo-note').style.display = isDeposit ? 'none' : 'block';
-      document.getElementById('withdraw-methods').style.display = isDeposit ? 'none' : 'grid';
-      if (!isDeposit) setMethod(withdrawMethod);
-      document.getElementById('amount').value = '';
-      document.getElementById('modal').classList.add('show');
-      setTimeout(() => document.getElementById('amount').focus(), 100);
+    // ==================== TOAST / MODALS ====================
+    let toastTimer = null;
+
+    function showToast(text, type = 'info', duration = 2600) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'toast show ' + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast ' + type; }, duration);
     }
 
-    function setMethod(method) {
-      withdrawMethod = method;
-      document.getElementById('method-sbp').classList.toggle('active', method === 'sbp');
-      document.getElementById('method-card').classList.toggle('active', method === 'card');
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('show');
     }
 
-    function closeModal() {
-      document.getElementById('modal').classList.remove('show');
+    document.querySelectorAll('.overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) overlay.classList.remove('show');
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        document.querySelectorAll('.overlay.show').forEach((el) => el.classList.remove('show'));
+      }
+    });
+
+    // ==================== THEME / HEADER ====================
+    function applyTheme() {
+      const theme = currentTheme();
+      document.documentElement.setAttribute('data-theme', theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      const info = THEMES[theme];
+      if (meta) meta.setAttribute('content', info.header);
+      if (TG) {
+        try {
+          if (typeof TG.setHeaderColor === 'function') TG.setHeaderColor(info.header);
+          if (typeof TG.setBackgroundColor === 'function') TG.setBackgroundColor(info.bg);
+        } catch (e) { /* не критично */ }
+      }
     }
 
-    function confirmAction() {
-      const amount = parseFloat(document.getElementById('amount').value);
-      if (!amount || amount <= 0) {
-        alertMsg('Введите корректную сумму');
+    function renderHeader() {
+      const chip = document.getElementById('plan-chip');
+      const plan = session.plan;
+      chip.textContent = plan === 'free' ? 'Free' : planLabel(plan) + ' ✨';
+      const meta = SCREEN_META[currentScreen] || SCREEN_META.home;
+      document.getElementById('header-title').textContent = meta.title;
+      document.getElementById('header-sub').textContent = meta.sub;
+    }
+
+    function showScreen(name, opts = {}) {
+      if (!SCREEN_META[name]) name = 'home';
+      currentScreen = name;
+      document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById('screen-' + name);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach((el) => {
+        el.classList.toggle('active', el.getAttribute('data-screen') === name);
+      });
+      renderHeader();
+      if (name === 'profile') renderProfile();
+      if (name === 'home') renderHome();
+      if (name === 'goals') renderGoals();
+      if (name === 'history') renderHistory();
+      if (!opts.keepScroll) window.scrollTo(0, 0);
+    }
+
+    // ==================== RENDER: HOME ====================
+    function goalCardHtml(goal, opts = {}) {
+      const saved = savedFor(goal.id);
+      const remaining = Math.max(0, round2(goal.target - saved));
+      const pct = goal.target > 0 ? Math.min(100, (saved / goal.target) * 100) : 0;
+      const done = saved >= goal.target && goal.target > 0;
+      return (
+        '<div class="goal-card">' +
+          '<div class="goal-top">' +
+            '<div class="goal-title">' + esc(goal.title) + (done ? '<span class="goal-done-badge">Готово 🎉</span>' : '') + '</div>' +
+            '<div class="goal-pct">' + Math.floor(pct) + '%</div>' +
+          '</div>' +
+          '<div class="progress"><div class="progress-bar" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<div class="goal-bottom">' +
+            '<span>Отложено ' + fmtMoney(saved) + ' из ' + fmtMoney(goal.target) + '</span>' +
+            (done ? '<span class="done">Цель достигнута!</span>' : '<span>Осталось ' + fmtMoney(remaining) + '</span>') +
+          '</div>' +
+          (opts.withDelete
+            ? '<div class="goal-actions">' +
+                '<button class="btn btn-soft btn-sm" onclick="openDeposit(\'' + esc(goal.id) + '\')">＋ Отложить</button>' +
+                '<button class="btn btn-ghost btn-sm" onclick="deleteGoal(\'' + esc(goal.id) + '\')">Удалить</button>' +
+              '</div>'
+            : '') +
+        '</div>'
+      );
+    }
+
+    function renderHome() {
+      const root = document.getElementById('home-root');
+      const total = totalSaved();
+      const goals = tracker.goals;
+      const doneCount = goals.filter((g) => savedFor(g.id) >= g.target).length;
+
+      let html = '';
+      html +=
+        '<div class="hero">' +
+          '<div class="hero-label">Накоплено всего</div>' +
+          '<div class="hero-amount">' + fmtMoney(total) + '</div>' +
+          '<div class="hero-sub">' +
+            (goals.length > 0 ? 'Целей: ' + goals.length + ' · Достигнуто: ' + doneCount : 'Создай первую цель и начни откладывать') +
+          '</div>' +
+          '<div class="hero-actions">' +
+            '<button class="btn btn-white" onclick="openDeposit()">＋ Отложить</button>' +
+            '<button class="btn btn-outline" onclick="openGoalModal()">🎯 Новая цель</button>' +
+          '</div>' +
+        '</div>';
+
+      html +=
+        '<div class="stats-row">' +
+          '<div class="stat-card"><div class="stat-label">Сегодня</div><div class="stat-value green">' + fmtMoney(sumToday()) + '</div></div>' +
+          '<div class="stat-card"><div class="stat-label">За месяц</div><div class="stat-value">' + fmtMoney(sumThisMonth()) + '</div></div>' +
+          '<div class="stat-card"><div class="stat-label">Взносов</div><div class="stat-value">' + tracker.contributions.length + '</div></div>' +
+        '</div>';
+
+      html += '<div class="section-title"><span>Мои цели</span>' + (goals.length > 0 ? '<span class="link" onclick="showScreen(\'goals\')">Все цели →</span>' : '') + '</div>';
+
+      if (goals.length === 0) {
+        html +=
+          '<div class="card empty">' +
+            '<span class="big">🎯</span>' +
+            'Пока нет ни одной цели. Создай цель — например, «Отпуск» или «Новый телефон» — и отмечай, сколько откладываешь.' +
+          '</div>';
+      } else {
+        const preview = goals.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
+        for (const goal of preview) html += goalCardHtml(goal);
+      }
+
+      html +=
+        '<div class="card" style="display:flex;align-items:center;gap:12px;">' +
+          '<div style="font-size:26px;">💡</div>' +
+          '<div style="flex:1;font-size:12.5px;color:var(--muted);line-height:1.45;">' +
+            'PinkYield — это личный трекер накоплений. Здесь нет вкладов, процентов и чужих денег: только твои цели и записи о том, сколько ты отложил(а).' +
+          '</div>' +
+        '</div>';
+
+      root.innerHTML = html;
+    }
+
+    // ==================== RENDER: GOALS ====================
+    function renderGoals() {
+      const root = document.getElementById('goals-root');
+      const goals = tracker.goals.slice().sort((a, b) => b.createdAt - a.createdAt);
+      let html = '';
+
+      const limitNote = isPro()
+        ? 'Безлимитное количество целей (тариф ' + planLabel(session.plan) + ')'
+        : 'Целей: ' + goals.length + ' из ' + FREE_GOAL_LIMIT + ' на бесплатном тарифе';
+
+      html +=
+        '<div class="card" style="padding:13px 15px;font-size:12.5px;color:var(--muted);line-height:1.45;">' + esc(limitNote) + '</div>';
+
+      if (goals.length === 0) {
+        html += '<div class="card empty"><span class="big">🎯</span>Здесь появятся твои цели. Нажми «Новая цель», чтобы добавить первую.</div>';
+      } else {
+        for (const goal of goals) html += goalCardHtml(goal, { withDelete: true });
+      }
+
+      html += '<button class="btn btn-primary" onclick="openGoalModal()">＋ Новая цель</button>';
+      if (!isPro()) {
+        html += '<div class="fineprint">Нужно больше трёх целей? Безлимит входит в тарифы Pro и Max — оформить можно в разделе «Профиль».</div>';
+      }
+      root.innerHTML = html;
+    }
+
+    // ==================== RENDER: HISTORY ====================
+    function renderHistory() {
+      const root = document.getElementById('history-root');
+      const items = tracker.contributions.slice().sort((a, b) => b.createdAt - a.createdAt);
+      let html = '';
+
+      html +=
+        '<div class="hist-total">' +
+          '<span class="label">Всего отложено</span>' +
+          '<span class="value">' + fmtMoney(totalSaved()) + '</span>' +
+        '</div>';
+
+      if (items.length === 0) {
+        html += '<div class="card empty"><span class="big">📜</span>Пока нет ни одного взноса. Нажми «＋ Отложить» на главной, чтобы сделать первую запись.</div>';
+        root.innerHTML = html;
         return;
       }
 
-      if (currentAction === 'deposit') {
-        if (amount < MIN_DEPOSIT) {
-          alertMsg(`Минимальное пополнение — ${MIN_DEPOSIT} ₽`);
-          return;
-        }
-        state.balance += amount;
-        addHistory('Пополнение (демо)', amount);
-        alertMsg('Успешно внесено ' + formatMoney(amount) + ' (демо)');
+      for (const c of items) {
+        const goal = c.goalId ? goalById(c.goalId) : null;
+        const title = goal ? goal.title : 'Общая копилка';
+        const sub = formatDate(c.createdAt) + (c.note ? ' · ' + c.note : '');
+        html +=
+          '<div class="hist-item">' +
+            '<div class="hist-icon">' + (goal ? '🎯' : '💰') + '</div>' +
+            '<div class="hist-main">' +
+              '<div class="hist-title">' + esc(title) + '</div>' +
+              '<div class="hist-sub">' + esc(sub) + '</div>' +
+            '</div>' +
+            '<div class="hist-amount">+' + fmtMoney(c.amount) + '</div>' +
+            '<button class="hist-del" title="Удалить запись" onclick="deleteContribution(\'' + esc(c.id) + '\')">✕</button>' +
+          '</div>';
+      }
+      root.innerHTML = html;
+    }
+
+    // ==================== PROFILE ====================
+    function setPayStatus(type, text) {
+      session.payStatus = text ? { type, text } : null;
+    }
+
+    function renderProfile() {
+      const root = document.getElementById('profile-root');
+      const u = session.user;
+      const tgUser = TG && TG.initDataUnsafe ? TG.initDataUnsafe.user : null;
+      const firstName = (u && u.firstName) || (tgUser && tgUser.first_name) || 'Гость';
+      const username = (u && u.username) || (tgUser && tgUser.username) || '';
+      const plan = session.plan;
+      const active = plan !== 'free';
+
+      let html = '';
+
+      // ---- User card ----
+      html +=
+        '<div class="user-card">' +
+          '<div class="avatar">' + esc(String(firstName).trim().charAt(0).toUpperCase() || '🙂') + '</div>' +
+          '<div class="user-info">' +
+            '<div class="user-name">' + esc(firstName) + (active ? ' ' + (plan === 'max' ? '👑' : '💎') : '') + '</div>' +
+            (username ? '<div class="user-handle">@' + esc(username) + '</div>' : '') +
+            '<div class="user-plan-line">' +
+              (active
+                ? 'Подписка ' + planLabel(plan) + ' активна до ' + esc(formatDateTime(session.subscribedUntil))
+                : 'Бесплатный тариф') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      if (!session.initData) {
+        html +=
+          '<div class="notice warn">' +
+            'Ты открыл(а) приложение вне Telegram, поэтому подписка недоступна. Открой PinkYield через бота ' +
+            '<a href="https://t.me/pinkyield_bot" target="_blank" rel="noopener" style="color:inherit;font-weight:700;">@pinkyield_bot</a> — ' +
+            'и здесь появятся тарифы Pro и Max с оплатой в Telegram Stars.' +
+          '</div>';
+      } else if (session.serverOk === null) {
+        html += '<div class="notice info">Проверяем статус подписки на сервере…</div>';
+      } else if (session.serverOk === false) {
+        html +=
+          '<div class="notice error">Нет связи с сервером оплаты' + (session.error ? ': ' + esc(session.error) : '') +
+          '. Статус подписки может быть неактуальным.' +
+          '<div style="margin-top:8px;"><button class="ref-link" onclick="manualRefresh()">↻ Повторить проверку</button></div></div>';
       } else {
-        if (amount > state.balance) {
-          alertMsg('Недостаточно средств');
-          return;
-        }
-        if (amount < MIN_WITHDRAW) {
-          alertMsg(`Минимальная сумма вывода — ${MIN_WITHDRAW} ₽`);
-          return;
-        }
-        const methodLabel = withdrawMethod === 'sbp' ? 'СБП' : 'Карта';
-        state.balance -= amount;
-        addHistory(`Вывод ${methodLabel} (демо-заявка)`, -amount);
-        alertMsg(`Демо-заявка на вывод ${formatMoney(amount)} через ${methodLabel} создана. Реальный платёж не выполняется.`);
+        html += '<div style="margin-bottom:10px;"><button class="ref-link" onclick="manualRefresh()">↻ Обновить статус подписки</button></div>';
       }
 
-      saveState();
-      updateUI();
-      closeModal();
+      // ---- Subscription plans ----
+      html += '<div class="section-title" id="plans-anchor"><span>Подписка PinkYield</span></div>';
+      html +=
+        '<div class="notice info">Оплата проходит в Telegram Stars (XTR). Подписка — цифровая: открывает функции приложения на ' +
+        session.plans.subscriptionDays + ' дн. и продлевается покупкой ещё раз. Это не вклад и не инвестиция: приложение не обещает доходность.</div>';
+
+      for (const cfg of ['pro', 'max']) {
+        const info = planCfg(cfg) || { plan: cfg, label: cfg, priceStars: 0 };
+        const isCurrent = plan === cfg;
+        const includedInMax = plan === 'max' && cfg === 'pro';
+        let btnLabel;
+        if (cfg === 'pro') {
+          if (includedInMax) btnLabel = 'Включено в Max';
+          else if (isCurrent) btnLabel = 'Продлить Pro · ' + info.priceStars + ' ⭐';
+          else btnLabel = 'Оформить Pro · ' + info.priceStars + ' ⭐';
+        } else {
+          if (isCurrent) btnLabel = 'Продлить Max · ' + info.priceStars + ' ⭐';
+          else if (plan === 'pro') btnLabel = 'Перейти на Max · ' + info.priceStars + ' ⭐';
+          else btnLabel = 'Оформить Max · ' + info.priceStars + ' ⭐';
+        }
+        const disabled = includedInMax || session.buying || !session.initData;
+        html +=
+          '<div class="plan-card ' + (isCurrent ? 'active' : '') + '">' +
+            '<div class="plan-head">' +
+              '<div class="plan-name">PinkYield ' + esc(info.label) + (cfg === 'max' ? ' 👑' : ' 💎') + '</div>' +
+              (isCurrent ? '<span class="tag">Ваш тариф</span>' : '') +
+            '</div>' +
+            '<ul class="feat">' + PLAN_FEATURES[cfg].map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
+            '<button class="btn btn-plan" ' + (disabled ? 'disabled' : '') + ' onclick="buyPlan(\'' + cfg + '\')">' + esc(btnLabel) + '</button>' +
+            '<div class="plan-price">' + info.priceStars + ' ⭐ за ' + session.plans.subscriptionDays + ' дн.</div>' +
+          '</div>';
+      }
+
+      if (session.payStatus) {
+        html += '<div class="pay-status ' + esc(session.payStatus.type) + '">' + esc(session.payStatus.text) + '</div>';
+      }
+
+      // ---- Themes ----
+      html += '<div class="section-title"><span>Оформление</span></div>';
+      html += '<div class="themes-grid">';
+      for (const key of Object.keys(THEMES)) {
+        const t = THEMES[key];
+        const locked = !allowedTheme(key);
+        const activeTheme = currentTheme() === key;
+        const lockLabel = t.minPlan === 'max' ? 'Max' : t.minPlan === 'pro' ? 'Pro' : '';
+        html +=
+          '<button class="theme-btn ' + (activeTheme ? 'active' : '') + (locked ? ' locked' : '') + '" onclick="selectTheme(\'' + key + '\')">' +
+            '<span class="swatch swatch-' + key + '"></span>' +
+            '<span class="theme-name">' + esc(t.name) + '</span>' +
+            (locked ? '<span class="lock">🔒 ' + lockLabel + '</span>' : activeTheme ? '<span class="tick">✓</span>' : '') +
+          '</button>';
+      }
+      html += '</div>';
+
+      // ---- Badges ----
+      html += '<div class="section-title"><span>Бейджи</span></div>';
+      const badges = [
+        { icon: '🌱', label: 'Первый шаг', earned: tracker.contributions.length > 0 },
+        { icon: '🎯', label: 'Цель достигнута', earned: tracker.goals.some((g) => savedFor(g.id) >= g.target) },
+        { icon: '📚', label: 'Три цели', earned: tracker.goals.length >= 3 },
+        { icon: '💎', label: 'Pro', earned: isPro() },
+        { icon: '👑', label: 'Max', earned: isMax() }
+      ];
+      html += '<div class="badges">' + badges.map((b) =>
+        '<span class="badge ' + (b.earned ? 'earned' : 'locked') + '">' + b.icon + ' ' + esc(b.label) + (b.earned ? '' : ' 🔒') + '</span>'
+      ).join('') + '</div>';
+
+      // ---- Extended stats + export (Max) ----
+      html += '<div class="section-title"><span>Статистика и экспорт</span></div>';
+      if (!isMax()) {
+        html +=
+          '<div class="locked-card">' +
+            '<div class="locked-icon">📊</div>' +
+            '<b>Расширенная статистика и экспорт — в Max</b><br>' +
+            'Средний взнос в месяц, лучший месяц, прогноз достижения целей, график по месяцам и выгрузка в JSON и CSV.' +
+            '<div><button class="btn btn-soft btn-sm" onclick="scrollToPlans()">Открыть Max</button></div>' +
+          '</div>';
+      } else {
+        const st = computeStats();
+        html +=
+          '<div class="ext-stats">' +
+            '<div class="ext-stat"><div class="label">Средний взнос</div><div class="value">' + fmtMoney(st.avgContribution) + '</div><div class="sub">за всё время</div></div>' +
+            '<div class="ext-stat"><div class="label">В среднем в месяц</div><div class="value">' + fmtMoney(st.avgMonthly) + '</div><div class="sub">месяцев с накоплениями: ' + st.monthsTracked + '</div></div>' +
+            '<div class="ext-stat"><div class="label">Лучший месяц</div><div class="value">' + fmtMoney(st.bestSum) + '</div><div class="sub">' + esc(st.bestLabel) + '</div></div>' +
+            '<div class="ext-stat"><div class="label">Целей достигнуто</div><div class="value">' + tracker.goals.filter((g) => savedFor(g.id) >= g.target).length + ' из ' + tracker.goals.length + '</div><div class="sub">всего целей</div></div>' +
+          '</div>';
+
+        // chart
+        const maxMonth = Math.max(1, ...st.months.map((m) => m.sum));
+        html += '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px;">Взносы за последние 6 месяцев</div><div class="chart">';
+        for (const m of st.months) {
+          const height = m.sum > 0 ? Math.max(6, Math.round((m.sum / maxMonth) * 100)) : 3;
+          html +=
+            '<div class="chart-col">' +
+              '<div class="chart-sum">' + (m.sum > 0 ? fmtShort(m.sum) : '') + '</div>' +
+              '<div class="chart-bar" style="height:' + height + '%"></div>' +
+              '<div class="chart-label">' + esc(m.label) + '</div>' +
+            '</div>';
+        }
+        html += '</div></div>';
+
+        // forecast
+        html += '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:4px;">Прогноз достижения целей</div>';
+        const openGoals = tracker.goals.filter((g) => savedFor(g.id) < g.target);
+        if (openGoals.length === 0) {
+          html += '<div style="font-size:12.5px;color:var(--muted);">Нет открытых целей: добавь новую цель, и здесь появится прогноз.</div>';
+        } else {
+          for (const g of openGoals) {
+            const saved = savedFor(g.id);
+            const remaining = g.target - saved;
+            let eta = 'нужны взносы';
+            if (st.avgMonthly > 0) {
+              const months = Math.ceil(remaining / st.avgMonthly);
+              eta = '~' + months + ' мес.';
+            }
+            html +=
+              '<div class="forecast-item">' +
+                '<span class="fc-title">' + esc(g.title) + ' · осталось ' + fmtMoney(remaining) + '</span>' +
+                '<span class="fc-eta">' + esc(eta) + '</span>' +
+              '</div>';
+          }
+          html += '<div style="font-size:11px;color:var(--muted);margin-top:8px;">Оценка по среднему темпу накоплений за всё время. Это не гарантия, а ориентир.</div>';
+        }
+        html += '</div>';
+
+        // export
+        html +=
+          '<div class="card">' +
+            '<div style="font-size:13px;font-weight:700;margin-bottom:8px;">Экспорт данных</div>' +
+            '<div class="export-row">' +
+              '<button class="btn btn-soft btn-sm" onclick="exportJSON()">⬇ JSON</button>' +
+              '<button class="btn btn-soft btn-sm" onclick="exportCSV()">⬇ CSV</button>' +
+            '</div>' +
+            '<div style="font-size:11px;color:var(--muted);margin-top:8px;">Выгружаются цели и история взносов, хранящиеся на этом устройстве.</div>' +
+          '</div>';
+      }
+
+      // ---- Orders ----
+      html += '<div class="section-title"><span>Мои заказы</span></div>';
+      if (!session.initData) {
+        html += '<div class="card empty" style="padding:18px;">История платежей появится здесь после открытия приложения из Telegram.</div>';
+      } else if (session.orders.length === 0) {
+        html += '<div class="card empty" style="padding:18px;">Заказов пока нет.</div>';
+      } else {
+        for (const o of session.orders) {
+          const cfg = planCfg(o.plan);
+          const label = cfg ? cfg.label : (o.plan === 'max' ? 'Max' : 'Pro');
+          html +=
+            '<div class="order-item">' +
+              '<div>' +
+                '<div class="order-title">PinkYield ' + esc(label) + ' · ' + o.amountStars + ' ⭐</div>' +
+                '<div class="order-sub">' + esc(formatDate(o.createdAt)) + '</div>' +
+              '</div>' +
+              '<div class="order-side">' +
+                '<span class="status ' + esc(o.status) + '">' + esc(ORDER_STATUS[o.status] || o.status) + '</span>' +
+                (o.status === 'pending' && o.invoiceLink
+                  ? '<button class="link-btn" onclick="payExistingOrder(\'' + esc(o.id) + '\')">Оплатить</button>'
+                  : '') +
+              '</div>' +
+            '</div>';
+        }
+      }
+
+      html +=
+        '<div class="fineprint">' +
+          'PinkYield — трекер личных накоплений. Приложение не является банком, брокером, управляющей компанией или инвестиционной платформой и не принимает деньги в качестве вклада или инвестиций. ' +
+          'Оплата подписки — цифровой доступ к функциям через Telegram Stars.' +
+        '</div>';
+
+      root.innerHTML = html;
     }
 
-    function addHistory(type, amount) {
-      const now = new Date();
-      const date = now.toLocaleString('ru-RU', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
+    // ==================== API ====================
+    async function api(path, options = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+      if (session.initData) headers['X-Telegram-Init-Data'] = session.initData;
+      let response;
+      try {
+        response = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+      } catch (e) {
+        const err = new Error('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.');
+        err.status = 0;
+        throw err;
+      }
+      let data = null;
+      try { data = await response.json(); } catch (e) { data = null; }
+      if (!response.ok) {
+        const err = new Error((data && data.message) || 'Ошибка сервера (' + response.status + ')');
+        err.status = response.status;
+        err.code = data && data.error;
+        throw err;
+      }
+      return data;
+    }
+
+    async function refreshMe() {
+      if (!session.initData) {
+        try {
+          const plans = await api('/api/plans');
+          if (plans && Array.isArray(plans.plans) && plans.plans.length > 0) session.plans = plans;
+        } catch (e) { /* без backend остаются тарифы по умолчанию */ }
+        applyTheme();
+        renderHeader();
+        renderProfile();
+        return;
+      }
+
+      try {
+        const data = await api('/api/me');
+        session.user = data.user;
+        session.orders = Array.isArray(data.orders) ? data.orders : [];
+        if (Array.isArray(data.plans) && data.plans.length > 0) {
+          session.plans = { currency: data.currency, subscriptionDays: data.subscriptionDays, plans: data.plans };
+        }
+        session.plan = data.user.plan;
+        session.subscribedUntil = data.user.subscribedUntil;
+        session.serverOk = true;
+        session.error = null;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          session.plan = 'free';
+          session.subscribedUntil = null;
+        }
+        session.serverOk = false;
+        session.error = err.message || 'ошибка сети';
+      }
+
+      applyTheme();
+      renderHeader();
+      renderProfile();
+      renderHome();
+      renderGoals();
+    }
+
+    async function manualRefresh() {
+      if (!session.initData) return;
+      session.serverOk = null;
+      session.error = null;
+      session.payStatus = null;
+      renderProfile();
+      await refreshMe();
+      showToast(session.serverOk ? 'Статус подписки обновлён' : 'Не удалось связаться с сервером', session.serverOk ? 'ok' : 'error');
+    }
+
+    // ==================== PAYMENTS (Telegram Stars) ====================
+    async function waitForOrderPaid(order, attempts = 15, delayMs = 1500) {
+      for (let i = 0; i < attempts; i++) {
+        try {
+          const data = await api('/api/orders/' + encodeURIComponent(order.id));
+          const status = data && data.order ? data.order.status : null;
+          if (status === 'paid') return true;
+          if (status === 'refunded' || status === 'expired' || status === 'pending') {
+            if (status === 'refunded' || status === 'expired') return false;
+          }
+        } catch (err) {
+          if (err.status === 401 || err.status === 403 || err.status === 404) return false;
+        }
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+      try {
+        const data = await api('/api/orders/' + encodeURIComponent(order.id));
+        return Boolean(data && data.order && data.order.status === 'paid');
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function afterPaid(order) {
+      await refreshMe();
+      const label = planLabel(order.plan);
+      const expiry = session.subscribedUntil ? ' до ' + formatDateTime(session.subscribedUntil) : '';
+      setPayStatus('ok', 'Готово! Подписка PinkYield ' + label + ' активна' + expiry + '.');
+      renderProfile();
+      showToast('Подписка ' + label + ' активирована 🎉', 'ok', 4000);
+    }
+
+    async function afterNotPaid(order, status) {
+      if (status === 'cancelled') {
+        setPayStatus('warn', 'Оплата отменена. Счёт остаётся в истории заказов, пока не истечёт его срок.');
+        showToast('Оплата отменена', 'warn');
+      } else if (status === 'failed') {
+        setPayStatus('error', 'Telegram не смог провести платёж. Попробуйте ещё раз.');
+        showToast('Платёж не прошёл', 'error');
+      } else if (status === 'pending') {
+        setPayStatus('warn', 'Оплата пока не подтверждена. Если ты уже оплатил(а) — нажми «Обновить статус подписки» через несколько секунд.');
+        showToast('Ждём подтверждение оплаты', 'warn');
+      } else if (status === 'expired') {
+        setPayStatus('error', 'Счёт истёк. Создайте новый — прошлый заказ отмечен как «истёк».');
+        showToast('Счёт истёк', 'error');
+      } else if (status === 'refunded') {
+        setPayStatus('warn', 'Платёж был возвращён.');
+      } else {
+        setPayStatus('error', 'Не удалось открыть окно оплаты. Попробуйте ещё раз.');
+        showToast('Не удалось открыть оплату', 'error');
+      }
+      renderProfile();
+    }
+
+    function openInvoiceAndWait(order) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = async (status) => {
+          if (settled) return;
+          settled = true;
+          try {
+            if (status === 'paid') {
+              setPayStatus('info', 'Оплата получена, обновляем подписку…');
+              renderProfile();
+              const paid = await waitForOrderPaid(order);
+              if (paid) await afterPaid(order);
+              else await afterNotPaid(order, 'pending');
+            } else {
+              await afterNotPaid(order, status);
+            }
+          } finally {
+            resolve();
+          }
+        };
+
+        if (TG && typeof TG.openInvoice === 'function') {
+          try {
+            TG.openInvoice(order.invoiceLink, (status) => { finish(status); });
+          } catch (e) {
+            finish('failed');
+          }
+          return;
+        }
+
+        // Старый клиент Telegram без openInvoice: открываем ссылку и опрашиваем статус заказа.
+        try {
+          if (TG && typeof TG.openLink === 'function') TG.openLink(order.invoiceLink);
+          else window.open(order.invoiceLink, '_blank');
+        } catch (e) { /* ссылка всё равно показана в заказе */ }
+        setPayStatus('info', 'Окно оплаты открыто. Ожидаем подтверждение платежа…');
+        renderProfile();
+        waitForOrderPaid(order).then(async (paid) => {
+          if (paid) await afterPaid(order);
+          else await afterNotPaid(order, 'pending');
+          resolve();
+        });
       });
-      state.history.unshift({ type, amount, date });
-      if (state.history.length > 100) state.history.pop();
     }
 
-    function alertMsg(text) {
-      if (tg) tg.showAlert(text);
-      else alert(text);
+    async function buyPlan(plan) {
+      if (session.buying) return;
+      if (!session.initData) {
+        setPayStatus('error', 'Оплата доступна только внутри Telegram: откройте приложение из бота @pinkyield_bot.');
+        renderProfile();
+        return;
+      }
+      session.buying = true;
+      session.payStatus = null;
+      setPayStatus('info', 'Создаём счёт в Telegram Stars…');
+      renderProfile();
+      try {
+        const data = await api('/api/invoices', { method: 'POST', body: JSON.stringify({ plan }) });
+        const order = data && data.order;
+        if (!order || !order.invoiceLink) throw new Error('Сервер не вернул ссылку на оплату');
+        session.orders = [order].concat(session.orders.filter((o) => o.id !== order.id));
+        session.buying = false;
+        session.payStatus = null;
+        renderProfile();
+        await openInvoiceAndWait(order);
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          setPayStatus('error', 'Сессия Telegram устарела. Закройте приложение и откройте его заново из бота.');
+        } else {
+          setPayStatus('error', err.message || 'Не удалось создать счёт. Попробуйте ещё раз.');
+        }
+        showToast('Не удалось создать счёт', 'error');
+      } finally {
+        session.buying = false;
+        renderProfile();
+      }
     }
 
-    // ==================== NAVIGATION ====================
-    function showScreen(id, el) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (el) el.classList.add('active');
+    async function payExistingOrder(orderId) {
+      if (session.buying) return;
+      const order = session.orders.find((o) => o.id === orderId);
+      if (!order || !order.invoiceLink) {
+        showToast('Счёт уже недействителен — создайте новый в разделе тарифов', 'warn');
+        return;
+      }
+      session.buying = true;
+      session.payStatus = null;
+      renderProfile();
+      try {
+        await openInvoiceAndWait(order);
+      } finally {
+        session.buying = false;
+        renderProfile();
+      }
     }
 
-    // Close modal on overlay
-    document.getElementById('modal').addEventListener('click', e => {
-      if (e.target.id === 'modal') closeModal();
-    });
-
-    // ==================== INIT ====================
-    loadState();
-
-    // User info
-    if (tg?.initDataUnsafe?.user) {
-      const u = tg.initDataUnsafe.user;
-      document.getElementById('user-name').textContent =
-        u.first_name + (u.last_name ? ' ' + u.last_name : '');
-      document.getElementById('user-id').textContent = 'ID: ' + u.id;
+    function scrollToPlans() {
+      showScreen('profile', { keepScroll: true });
+      const anchor = document.getElementById('plans-anchor');
+      if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    updateUI();
+    function selectTheme(key) {
+      const meta = THEMES[key];
+      if (!meta) return;
+      if (!allowedTheme(key)) {
+        const need = meta.minPlan === 'max' ? 'Max' : 'Pro';
+        showToast('Тема «' + meta.name + '» доступна на тарифе ' + need, 'warn', 3200);
+        return;
+      }
+      tracker.theme = key;
+      saveTracker();
+      renderAll();
+      showToast('Тема «' + meta.name + '» выбрана', 'ok');
+    }
 
-    // Accrue every 5 seconds (for smooth live feel)
-    setInterval(updateUI, 5000);
+    // ==================== TRACKER ACTIONS ====================
+    function openDeposit(goalId) {
+      const select = document.getElementById('dep-goal');
+      select.innerHTML =
+        '<option value="">💰 Общая копилка (без цели)</option>' +
+        tracker.goals.map((g) => '<option value="' + esc(g.id) + '">' + esc(g.title) + '</option>').join('');
+      select.value = goalId && goalById(goalId) ? goalId : '';
+      document.getElementById('dep-amount').value = '';
+      document.getElementById('dep-note').value = '';
+      document.getElementById('modal-deposit').classList.add('show');
+      setTimeout(() => {
+        try { document.getElementById('dep-amount').focus(); } catch (e) { /* ignore */ }
+      }, 120);
+    }
+
+    function submitDeposit() {
+      const raw = parseAmount(document.getElementById('dep-amount').value);
+      if (!Number.isFinite(raw) || raw <= 0) {
+        showToast('Введите сумму больше нуля', 'error');
+        return;
+      }
+      if (raw > 1e12) {
+        showToast('Слишком большая сумма', 'error');
+        return;
+      }
+      const amount = round2(raw);
+      if (amount <= 0) {
+        showToast('Минимальная сумма — 0,01 ₽', 'error');
+        return;
+      }
+      const goalIdRaw = document.getElementById('dep-goal').value;
+      const goalId = goalIdRaw && goalById(goalIdRaw) ? goalIdRaw : null;
+      const note = document.getElementById('dep-note').value.trim().slice(0, 80);
+      tracker.contributions.push({
+        id: uid(),
+        goalId,
+        amount,
+        note,
+        createdAt: Date.now()
+      });
+      saveTracker();
+      closeModal('modal-deposit');
+      renderAll();
+      showToast('Отложено ' + fmtMoney(amount), 'ok');
+    }
+
+    function openGoalModal() {
+      if (!isPro() && tracker.goals.length >= FREE_GOAL_LIMIT) {
+        const goUpgrade = window.confirm(
+          'На бесплатном тарифе можно вести до ' + FREE_GOAL_LIMIT + ' целей. Оформить безлимит на Pro или Max?'
+        );
+        if (goUpgrade) scrollToPlans();
+        return;
+      }
+      document.getElementById('goal-name').value = '';
+      document.getElementById('goal-target').value = '';
+      const hint = document.getElementById('goal-modal-hint');
+      hint.textContent = isPro()
+        ? 'Придумай название и укажи сумму — прогресс будет считаться сам.'
+        : 'На бесплатном тарифе доступно до ' + FREE_GOAL_LIMIT + ' целей.';
+      document.getElementById('modal-goal').classList.add('show');
+      setTimeout(() => {
+        try { document.getElementById('goal-name').focus(); } catch (e) { /* ignore */ }
+      }, 120);
+    }
+
+    function submitGoal() {
+      if (!isPro() && tracker.goals.length >= FREE_GOAL_LIMIT) {
+        showToast('Достигнут лимит ' + FREE_GOAL_LIMIT + ' целей на бесплатном тарифе', 'warn', 3500);
+        closeModal('modal-goal');
+        return;
+      }
+      const title = document.getElementById('goal-name').value.trim();
+      if (!title) {
+        showToast('Введите название цели', 'error');
+        return;
+      }
+      const raw = parseAmount(document.getElementById('goal-target').value);
+      if (!Number.isFinite(raw) || raw <= 0) {
+        showToast('Введите сумму цели больше нуля', 'error');
+        return;
+      }
+      if (raw > 1e15) {
+        showToast('Слишком большая сумма', 'error');
+        return;
+      }
+      const target = round2(raw);
+      if (target <= 0) {
+        showToast('Слишком маленькая сумма', 'error');
+        return;
+      }
+      tracker.goals.push({
+        id: uid(),
+        title: title.slice(0, 40),
+        target,
+        createdAt: Date.now()
+      });
+      saveTracker();
+      closeModal('modal-goal');
+      renderAll();
+      showToast('Цель создана 🎯', 'ok');
+    }
+
+    function deleteGoal(goalId) {
+      const goal = goalById(goalId);
+      if (!goal) return;
+      const saved = savedFor(goalId);
+      const question =
+        'Удалить цель «' + goal.title + '»?' +
+        (saved > 0 ? '\n\nОтложенные по ней ' + fmtMoney(saved) + ' останутся в общей копилке — записи в истории сохранятся.' : '');
+      if (!window.confirm(question)) return;
+      tracker.contributions.forEach((c) => { if (c.goalId === goalId) c.goalId = null; });
+      tracker.goals = tracker.goals.filter((g) => g.id !== goalId);
+      saveTracker();
+      renderAll();
+      showToast('Цель удалена', 'info');
+    }
+
+    function deleteContribution(contributionId) {
+      const item = tracker.contributions.find((c) => c.id === contributionId);
+      if (!item) return;
+      if (!window.confirm('Удалить запись о взносе ' + fmtMoney(item.amount) + ' из истории?')) return;
+      tracker.contributions = tracker.contributions.filter((c) => c.id !== contributionId);
+      saveTracker();
+      renderAll();
+      showToast('Запись удалена', 'info');
+    }
+
+    // ==================== EXPORT ====================
+    function downloadFile(filename, content, mime) {
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Файл ' + filename + ' сформирован', 'ok');
+      } catch (e) {
+        showToast('Не удалось сформировать файл', 'error');
+      }
+    }
+
+    function exportJSON() {
+      if (!isMax()) {
+        showToast('Экспорт доступен на тарифе Max', 'warn');
+        return;
+      }
+      const payload = {
+        app: 'PinkYield',
+        format: 'pinkyield-export',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        subscription: { plan: session.plan, subscribedUntil: session.subscribedUntil },
+        goals: tracker.goals,
+        contributions: tracker.contributions.map((c) => {
+          const goal = c.goalId ? goalById(c.goalId) : null;
+          return {
+            id: c.id,
+            goalId: c.goalId,
+            goalTitle: goal ? goal.title : null,
+            amount: c.amount,
+            note: c.note,
+            createdAt: c.createdAt,
+            date: new Date(c.createdAt).toISOString()
+          };
+        })
+      };
+      downloadFile('pinkyield-export.json', JSON.stringify(payload, null, 2), 'application/json');
+    }
+
+    function exportCSV() {
+      if (!isMax()) {
+        showToast('Экспорт доступен на тарифе Max', 'warn');
+        return;
+      }
+      const quote = (value) => '"' + String(value === null || value === undefined ? '' : value).replace(/"/g, '""') + '"';
+      const rows = [['Дата', 'Сумма (RUB)', 'Цель', 'Заметка'].map(quote).join(';')];
+      const sorted = tracker.contributions.slice().sort((a, b) => a.createdAt - b.createdAt);
+      for (const c of sorted) {
+        const goal = c.goalId ? goalById(c.goalId) : null;
+        rows.push([
+          new Date(c.createdAt).toLocaleString('ru-RU'),
+          c.amount.toFixed(2).replace('.', ','),
+          goal ? goal.title : 'Общая копилка',
+          c.note || ''
+        ].map(quote).join(';'));
+      }
+      downloadFile('pinkyield-contributions.csv', '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+    }
+
+    // ==================== RENDER ALL / INIT ====================
+    function renderAll() {
+      applyTheme();
+      renderHeader();
+      renderHome();
+      renderGoals();
+      renderHistory();
+      renderProfile();
+    }
+
+    function init() {
+      applyTheme();
+      renderAll();
+      showScreen('home');
+      refreshMe();
+    }
+
+    init();
   </script>
 </body>
 </html>
