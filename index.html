@@ -414,6 +414,37 @@
       color: #b07a8c;
       margin-top: 10px;
     }
+
+    .withdraw-methods {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .withdraw-methods .btn-sub {
+      padding: 12px;
+      font-size: 14px;
+      border-radius: 12px;
+      background: #f6f6f6;
+      color: #555;
+    }
+
+    .withdraw-methods .btn-sub.active {
+      background: var(--pink);
+      color: white;
+    }
+
+    .demo-badge {
+      display: inline-block;
+      background: #fff4d6;
+      color: #b58b00;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -431,6 +462,7 @@
         <div class="balance-label">Ваш баланс</div>
         <div class="balance-amount" id="balance">0.00 ₽</div>
         <div class="balance-percent" id="rate-label">Доходность 10% годовых</div>
+        <span class="demo-badge">DEMO · виртуальные рубли, реальных платежей нет</span>
       </div>
 
       <div class="stats-row">
@@ -523,6 +555,14 @@
         <p>100 ₽</p>
       </div>
       <div class="info-card">
+        <h3>Минимальный вывод</h3>
+        <p>500 ₽ · способы: СБП или Карта</p>
+      </div>
+      <div class="info-card">
+        <h3>Режим</h3>
+        <p>DEMO. Всё виртуальное: пополнения, проценты и выводы не связаны с реальными деньгами. Реквизиты карт и телефоны не запрашиваются.</p>
+      </div>
+      <div class="info-card">
         <h3>Как считается доход</h3>
         <p>Проценты начисляются каждую секунду пропорционально годовой ставке. Баланс и история сохраняются автоматически.</p>
       </div>
@@ -551,11 +591,19 @@
       <h3 id="modal-title">Внести средства</h3>
       <div class="modal-hint" id="modal-hint">Минимум 100 ₽</div>
       <input type="number" id="amount" placeholder="0" min="1" inputmode="decimal" />
+      <div class="withdraw-methods" id="withdraw-methods">
+        <button class="btn-sub active" id="method-sbp" onclick="setMethod('sbp')">СБП</button>
+        <button class="btn-sub" id="method-card" onclick="setMethod('card')">Карта</button>
+      </div>
       <div class="modal-btns">
         <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
         <button class="btn btn-deposit" id="modal-confirm" onclick="confirmAction()">Подтвердить</button>
       </div>
       <div class="min-note" id="min-note">Минимальная сумма пополнения — 100 ₽</div>
+      <div class="min-note" id="demo-note" style="display:none">
+        Демо-режим: реальные платежи не выполняются, реквизиты карт и телефоны не запрашиваются.
+        <span class="demo-badge">DEMO</span>
+      </div>
     </div>
   </div>
 
@@ -567,6 +615,7 @@
       max:  0.30    // 30%
     };
     const MIN_DEPOSIT = 100;
+    const MIN_WITHDRAW = 500;
     const STORAGE_KEY = 'pinkyield_v2';
 
     // ==================== STATE ====================
@@ -579,6 +628,7 @@
     };
 
     let currentAction = 'deposit';
+    let withdrawMethod = 'sbp';
 
     // ==================== TELEGRAM ====================
     const tg = window.Telegram?.WebApp;
@@ -716,11 +766,25 @@
       currentAction = type;
       const isDeposit = type === 'deposit';
       document.getElementById('modal-title').textContent = isDeposit ? 'Внести средства' : 'Вывести средства';
-      document.getElementById('modal-hint').textContent = isDeposit ? `Минимум ${MIN_DEPOSIT} ₽` : 'Доступно: ' + formatMoney(state.balance);
-      document.getElementById('min-note').style.display = isDeposit ? 'block' : 'none';
+      document.getElementById('modal-hint').textContent = isDeposit
+        ? `Минимум ${MIN_DEPOSIT} ₽`
+        : `Минимум ${MIN_WITHDRAW} ₽ · Доступно: ${formatMoney(state.balance)}`;
+      document.getElementById('min-note').textContent = isDeposit
+        ? `Минимальная сумма пополнения — ${MIN_DEPOSIT} ₽`
+        : `Минимальная сумма вывода — ${MIN_WITHDRAW} ₽`;
+      document.getElementById('min-note').style.display = 'block';
+      document.getElementById('demo-note').style.display = isDeposit ? 'none' : 'block';
+      document.getElementById('withdraw-methods').style.display = isDeposit ? 'none' : 'grid';
+      if (!isDeposit) setMethod(withdrawMethod);
       document.getElementById('amount').value = '';
       document.getElementById('modal').classList.add('show');
       setTimeout(() => document.getElementById('amount').focus(), 100);
+    }
+
+    function setMethod(method) {
+      withdrawMethod = method;
+      document.getElementById('method-sbp').classList.toggle('active', method === 'sbp');
+      document.getElementById('method-card').classList.toggle('active', method === 'card');
     }
 
     function closeModal() {
@@ -740,20 +804,21 @@
           return;
         }
         state.balance += amount;
-        addHistory('Пополнение', amount);
-        alertMsg('Успешно внесено ' + formatMoney(amount));
+        addHistory('Пополнение (демо)', amount);
+        alertMsg('Успешно внесено ' + formatMoney(amount) + ' (демо)');
       } else {
         if (amount > state.balance) {
           alertMsg('Недостаточно средств');
           return;
         }
-        if (amount < 1) {
-          alertMsg('Минимум 1 ₽');
+        if (amount < MIN_WITHDRAW) {
+          alertMsg(`Минимальная сумма вывода — ${MIN_WITHDRAW} ₽`);
           return;
         }
+        const methodLabel = withdrawMethod === 'sbp' ? 'СБП' : 'Карта';
         state.balance -= amount;
-        addHistory('Вывод', -amount);
-        alertMsg('Успешно выведено ' + formatMoney(amount));
+        addHistory(`Вывод ${methodLabel} (демо-заявка)`, -amount);
+        alertMsg(`Демо-заявка на вывод ${formatMoney(amount)} через ${methodLabel} создана. Реальный платёж не выполняется.`);
       }
 
       saveState();
