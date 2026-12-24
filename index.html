@@ -1640,10 +1640,8 @@
 
     async function refreshMe() {
       if (!session.initData) {
-        try {
-          const plans = await api('/api/plans');
-          if (plans && Array.isArray(plans.plans) && plans.plans.length > 0) session.plans = plans;
-        } catch (e) { /* без backend остаются тарифы по умолчанию */ }
+        // Вне Telegram подписка недоступна; тарифы остаются значениями по умолчанию,
+        // чтобы не делать лишних запросов к статическому хостингу.
         applyTheme();
         renderHeader();
         renderProfile();
